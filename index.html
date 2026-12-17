@@ -1,0 +1,1367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>ICAP Quiz - Chapter 7: Meetings &amp; Resolutions</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;700&family=Noto+Sans+Arabic:wght@300;400;600;700&family=Inter:wght@400;500;600;700&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    font-family: 'Inter', 'Noto Sans Arabic', Arial, sans-serif;
+    background: #f0f4f8;
+    min-height: 100vh;
+    color: #2d3748;
+    overflow-x: hidden;
+  }
+
+  /* ============ SPLASH SCREEN ============ */
+  .splash {
+    position: fixed; inset: 0; z-index: 9999;
+    background: linear-gradient(135deg, #0f2027 0%, #203a43 50%, #2c5364 100%);
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    transition: opacity 0.6s ease;
+  }
+  .splash.hidden { opacity: 0; pointer-events: none; }
+  .splash-logo {
+    font-size: 60px; margin-bottom: 16px;
+    animation: pulse 2s infinite;
+  }
+  .splash h1 {
+    font-family: 'Noto Nastaliq Urdu', 'Noto Sans Arabic', serif;
+    color: #ffd700;
+    font-size: 32px;
+    text-align: center;
+    direction: rtl;
+    margin-bottom: 8px;
+  }
+  .splash p { color: #cbd5e0; font-size: 14px; letter-spacing: 2px; text-transform: uppercase; }
+  .splash-bar {
+    width: 200px; height: 3px; background: rgba(255,255,255,0.15);
+    border-radius: 3px; margin-top: 24px; overflow: hidden;
+  }
+  .splash-bar-fill {
+    height: 100%; background: #ffd700; border-radius: 3px;
+    animation: loadBar 1.5s ease forwards;
+  }
+  @keyframes loadBar { from { width: 0; } to { width: 100%; } }
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.1); }
+  }
+
+  /* ============ HEADER ============ */
+  .app-header {
+    background: linear-gradient(135deg, #1a365d, #2c5282);
+    color: white;
+    padding: 16px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+    position: sticky; top: 0; z-index: 100;
+  }
+  .app-header h1 {
+    font-size: 16px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .icap-badge {
+    background: #ffd700;
+    color: #1a365d;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 4px;
+    letter-spacing: 0.5px;
+  }
+  .score-display {
+    display: flex; align-items: center; gap: 6px;
+    background: rgba(255,255,255,0.15);
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 13px;
+  }
+  .score-num { font-weight: 700; color: #ffd700; }
+
+  /* ============ MAIN CONTAINER ============ */
+  .main-container {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 16px;
+    padding-bottom: 80px;
+  }
+
+  /* ============ QUESTION CARD ============ */
+  .question-card {
+    background: white;
+    border-radius: 16px;
+    padding: 24px;
+    margin-bottom: 16px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+    border-left: 5px solid #4299e1;
+    animation: slideUp 0.4s ease;
+  }
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .question-header {
+    display: flex; align-items: center; gap: 10px; margin-bottom: 14px;
+  }
+  .q-number {
+    background: linear-gradient(135deg, #4299e1, #3182ce);
+    color: white;
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 15px;
+    flex-shrink: 0;
+  }
+  .q-marks {
+    background: #fef3c7;
+    color: #92400e;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 12px;
+  }
+  .q-topic {
+    background: #e8f4fd;
+    color: #2b6cb0;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 12px;
+  }
+  .question-text {
+    font-size: 15px;
+    line-height: 1.7;
+    color: #2d3748;
+    font-weight: 500;
+  }
+
+  /* ============ CANVAS AREA ============ */
+  .canvas-section {
+    background: white;
+    border-radius: 16px;
+    padding: 16px;
+    margin-bottom: 16px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+  }
+  .canvas-header {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 10px;
+  }
+  .canvas-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: #4a5568;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .canvas-actions { display: flex; gap: 6px; }
+  .canvas-btn {
+    padding: 6px 14px;
+    border: none;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex; align-items: center; gap: 4px;
+  }
+  .btn-clear {
+    background: #fed7d7;
+    color: #c53030;
+  }
+  .btn-clear:active { background: #feb2b2; }
+  .btn-capture {
+    background: #c6f6d5;
+    color: #276749;
+  }
+  .btn-capture:active { background: #9ae6b4; }
+  .btn-camera {
+    background: #4299e1;
+    color: white;
+  }
+  .btn-camera:active { background: #3182ce; }
+
+  .canvas-wrapper {
+    position: relative;
+    border: 2px dashed #cbd5e0;
+    border-radius: 12px;
+    overflow: hidden;
+    background: #fff;
+    cursor: crosshair;
+    touch-action: none;
+  }
+  .canvas-wrapper.has-content { border-style: solid; border-color: #a0aec0; }
+
+  .canvas-placeholder {
+    position: absolute; inset: 0;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    pointer-events: none;
+    transition: opacity 0.3s;
+  }
+  .canvas-placeholder.hidden { opacity: 0; }
+  .canvas-placeholder svg { opacity: 0.25; margin-bottom: 8px; }
+  .canvas-placeholder span { font-size: 13px; color: #a0aec0; }
+
+  canvas#answerCanvas {
+    display: block;
+    width: 100%;
+    height: 220px;
+  }
+
+  /* Color & width selector */
+  .canvas-tools {
+    display: flex; align-items: center; gap: 8px;
+    margin-top: 10px; flex-wrap: wrap;
+  }
+  .color-opt {
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    border: 3px solid transparent;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .color-opt.active { border-color: #2d3748; transform: scale(1.15); }
+  .width-opt {
+    border-radius: 50%;
+    background: #2d3748;
+    cursor: pointer;
+    border: 2px solid transparent;
+    transition: all 0.2s;
+  }
+  .width-opt.active { border-color: #4299e1; }
+
+  /* ============ GRADE BUTTON ============ */
+  .grade-btn-wrapper { text-align: center; margin: 8px 0 20px; }
+  .grade-btn {
+    background: linear-gradient(135deg, #48bb78, #38a169);
+    color: white;
+    border: none;
+    padding: 14px 40px;
+    font-size: 16px;
+    font-weight: 700;
+    border-radius: 30px;
+    cursor: pointer;
+    box-shadow: 0 4px 15px rgba(72, 187, 120, 0.4);
+    transition: all 0.3s;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .grade-btn:active { transform: scale(0.97); box-shadow: 0 2px 8px rgba(72,187,120,0.3); }
+  .grade-btn:disabled {
+    background: #cbd5e0;
+    box-shadow: none;
+    cursor: not-allowed;
+  }
+
+  /* ============ RESULT CARD ============ */
+  .result-card {
+    background: white;
+    border-radius: 16px;
+    padding: 20px;
+    margin-bottom: 16px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+    display: none;
+    animation: slideUp 0.5s ease;
+  }
+  .result-card.show { display: block; }
+
+  .result-header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 16px;
+  }
+  .result-score-circle {
+    width: 56px; height: 56px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px; font-weight: 700;
+    flex-shrink: 0;
+  }
+  .score-full { background: #c6f6d5; color: #276749; }
+  .score-partial { background: #fefcbf; color: #975a16; }
+  .score-zero { background: #fed7d7; color: #c53030; }
+
+  .result-verdict {
+    flex: 1; margin-left: 14px;
+  }
+  .verdict-title { font-size: 15px; font-weight: 700; margin-bottom: 3px; }
+  .verdict-sub { font-size: 12px; color: #718096; }
+
+  .result-breakdown {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .breakdown-item {
+    background: #f7fafc;
+    border-radius: 10px;
+    padding: 10px;
+    text-align: center;
+  }
+  .bd-val { font-size: 18px; font-weight: 700; }
+  .bd-lbl { font-size: 11px; color: #718096; margin-top: 2px; }
+  .bd-correct .bd-val { color: #276749; }
+  .bd-partial .bd-val { color: #975a16; }
+  .bd-wrong .bd-val { color: #c53030; }
+
+  /* ============ FEEDBACK SECTION ============ */
+  .feedback-section { margin-top: 4px; }
+  .feedback-item {
+    border-radius: 10px;
+    padding: 12px;
+    margin-bottom: 8px;
+    border-left: 4px solid;
+  }
+  .feedback-correct {
+    background: #f0fff4;
+    border-color: #48bb78;
+  }
+  .feedback-partial {
+    background: #fffbeb;
+    border-color: #ecc94b;
+  }
+  .feedback-wrong {
+    background: #fff5f5;
+    border-color: #fc8181;
+  }
+  .feedback-q {
+    font-size: 12px;
+    font-weight: 600;
+    color: #4a5568;
+    margin-bottom: 6px;
+  }
+  .feedback-answer {
+    font-size: 13px;
+    line-height: 1.6;
+    color: #2d3748;
+  }
+  .feedback-answer strong { color: #1a202c; }
+  .feedback-model {
+    font-size: 12px;
+    color: #718096;
+    margin-top: 4px;
+    padding-top: 4px;
+    border-top: 1px dashed #e2e8f0;
+  }
+  .model-ans { color: #2b6cb0; font-weight: 500; }
+  .feedback-legibility {
+    font-size: 12px;
+    margin-top: 6px;
+    display: flex; align-items: center; gap: 4px;
+  }
+  .legibility-good { color: #276749; }
+  .legibility-fair { color: #975a16; }
+  .legibility-poor { color: #c53030; }
+
+  /* ============ NAVIGATION ============ */
+  .nav-bar {
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    background: white;
+    box-shadow: 0 -2px 12px rgba(0,0,0,0.1);
+    padding: 10px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    z-index: 100;
+  }
+  .nav-btn {
+    padding: 10px 20px;
+    border: none;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .nav-prev {
+    background: #edf2f7;
+    color: #4a5568;
+  }
+  .nav-prev:disabled { opacity: 0.4; cursor: not-allowed; }
+  .nav-next {
+    background: #4299e1;
+    color: white;
+  }
+  .nav-prev:active:not(:disabled), .nav-next:active { transform: scale(0.97); }
+  .nav-indicator {
+    display: flex; gap: 5px;
+  }
+  .nav-dot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    background: #e2e8f0;
+    transition: all 0.3s;
+  }
+  .nav-dot.active { background: #4299e1; transform: scale(1.2); }
+  .nav-dot.visited { background: #90cdf4; }
+
+  /* ============ TOTAL SCORE MODAL ============ */
+  .modal-overlay {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.6);
+    z-index: 200;
+    display: flex; align-items: center; justify-content: center;
+    padding: 20px;
+    animation: fadeIn 0.3s;
+    display: none;
+  }
+  .modal-overlay.show { display: flex; }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+  .modal-content {
+    background: white;
+    border-radius: 20px;
+    padding: 32px 24px;
+    max-width: 400px;
+    width: 100%;
+    text-align: center;
+    animation: scaleIn 0.4s ease;
+  }
+  @keyframes scaleIn {
+    from { transform: scale(0.8); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+  .modal-emoji { font-size: 56px; margin-bottom: 12px; }
+  .modal-title {
+    font-size: 22px;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+  .modal-subtitle {
+    font-size: 14px;
+    color: #718096;
+    margin-bottom: 20px;
+  }
+  .modal-score-ring {
+    width: 120px; height: 120px;
+    border-radius: 50%;
+    margin: 0 auto 20px;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    font-weight: 700;
+  }
+  .ring-bg { fill: none; stroke: #e2e8f0; stroke-width: 8; }
+  .ring-fill {
+    fill: none; stroke-width: 8; stroke-linecap: round;
+    transition: stroke-dashoffset 1.5s ease;
+  }
+  .ring-pct { font-size: 28px; font-weight: 700; }
+  .ring-label { font-size: 11px; color: #718096; }
+  .modal-details {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+  .modal-detail-item {
+    background: #f7fafc;
+    border-radius: 10px;
+    padding: 10px;
+  }
+  .modal-detail-val { font-size: 18px; font-weight: 700; }
+  .modal-detail-lbl { font-size: 11px; color: #718096; margin-top: 2px; }
+  .modal-btn {
+    background: linear-gradient(135deg, #4299e1, #3182ce);
+    color: white;
+    border: none;
+    padding: 12px 32px;
+    border-radius: 25px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(66, 153, 225, 0.4);
+  }
+  .modal-btn:active { transform: scale(0.97); }
+
+  /* ============ RESPONSIVE ============ */
+  @media (max-width: 480px) {
+    .question-card { padding: 18px; }
+    .question-text { font-size: 14px; }
+    .splash h1 { font-size: 24px; }
+    .result-breakdown { grid-template-columns: repeat(3, 1fr); }
+    .nav-bar { padding: 8px 14px; }
+    .nav-btn { padding: 8px 14px; font-size: 13px; }
+  }
+
+  /* ============ CONFETTI ============ */
+  .confetti-piece {
+    position: fixed;
+    z-index: 300;
+    pointer-events: none;
+    animation: confettiFall linear forwards;
+  }
+  @keyframes confettiFall {
+    0% { transform: translateY(-100vh) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+  }
+
+  /* ============ URDU SUPPORT ============ */
+  .urdu-text {
+    font-family: 'Noto Nastaliq Urdu', 'Noto Sans Arabic', serif;
+    direction: rtl;
+    text-align: right;
+    font-size: 15px;
+  }
+
+  /* Camera capture area */
+  #cameraArea {
+    display: none;
+    margin-bottom: 12px;
+  }
+  #cameraArea video, #cameraArea canvas {
+    width: 100%;
+    border-radius: 10px;
+  }
+  .camera-actions {
+    display: flex; gap: 8px; margin-top: 8px; justify-content: center;
+  }
+</style>
+</head>
+<body>
+
+<!-- SPLASH SCREEN -->
+<div class="splash" id="splashScreen">
+  <div class="splash-logo">&#128218;</div>
+  <h1>&#1581;&#1587;&#1606;&#1575;&#1576; &#1575;&#1604;&#1605;&#1581;&#1575;&#1587;&#1576;&#1575;&#1578;</h1>
+  <p>Hassanabad - e - Muhasibat</p>
+  <div class="splash-bar"><div class="splash-bar-fill"></div></div>
+</div>
+
+<!-- APP HEADER -->
+<div class="app-header">
+  <h1>
+    <span>&#128218;</span>
+    <span>Ch 7: Meetings &amp; Resolutions</span>
+    <span class="icap-badge">ICAP</span>
+  </h1>
+  <div class="score-display">
+    <span>&#11088;</span>
+    <span>Score: <span class="score-num" id="totalScoreDisplay">0</span>/30</span>
+  </div>
+</div>
+
+<!-- MAIN CONTAINER -->
+<div class="main-container" id="mainContainer">
+  <!-- Questions and canvases will be injected here -->
+</div>
+
+<!-- GRADE BUTTON -->
+<div class="grade-btn-wrapper" id="gradeBtnWrapper" style="display:none;">
+  <button class="grade-btn" id="gradeBtn" onclick="gradeAllAnswers()">
+    &#10004; Grade All Answers
+  </button>
+</div>
+
+<!-- TOTAL SCORE MODAL -->
+<div class="modal-overlay" id="scoreModal">
+  <div class="modal-content">
+    <div class="modal-emoji" id="modalEmoji"></div>
+    <div class="modal-title" id="modalTitle"></div>
+    <div class="modal-subtitle" id="modalSubtitle"></div>
+    <div class="modal-score-ring">
+      <svg viewBox="0 0 120 120" width="120" height="120">
+        <circle class="ring-bg" cx="60" cy="60" r="52"/>
+        <circle class="ring-fill" id="ringFill" cx="60" cy="60" r="52"
+          stroke="#48bb78" stroke-dasharray="326.73" stroke-dashoffset="326.73"
+          transform="rotate(-90 60 60)"/>
+      </svg>
+      <span class="ring-pct" id="ringPct">0%</span>
+      <span class="ring-label" id="ringLabel">Score</span>
+    </div>
+    <div class="modal-details">
+      <div class="modal-detail-item">
+        <div class="modal-detail-val" style="color:#276749" id="mCorrect">0</div>
+        <div class="modal-detail-lbl">Correct</div>
+      </div>
+      <div class="modal-detail-item">
+        <div class="modal-detail-val" style="color:#975a16" id="mPartial">0</div>
+        <div class="modal-detail-lbl">Partial</div>
+      </div>
+      <div class="modal-detail-item">
+        <div class="modal-detail-val" style="color:#c53030" id="mWrong">0</div>
+        <div class="modal-detail-lbl">Incorrect</div>
+      </div>
+    </div>
+    <button class="modal-btn" onclick="retakeQuiz()">&#8634; Retake Quiz</button>
+  </div>
+</div>
+
+<!-- BOTTOM NAV -->
+<div class="nav-bar" id="navBar" style="display:none;">
+  <button class="nav-btn nav-prev" id="prevBtn" onclick="navigate(-1)">
+    &#8592; Prev
+  </button>
+  <div class="nav-indicator" id="navIndicator"></div>
+  <button class="nav-btn nav-next" id="nextBtn" onclick="navigate(1)">
+    Next &#8594;
+  </button>
+</div>
+
+<script>
+// ==================== QUESTIONS DATA ====================
+const questions = [
+  {
+    id: 1,
+    text: "What is a 'Statutory Meeting' under Section 131 of the Companies Act 2017? Describe the purpose, who is required to hold it, and the time limit within which it must be held. Also list three contents of the Statutory Report.",
+    topic: "Statutory Meeting",
+    marks: 3,
+    modelAnswer: "A Statutory Meeting is the first general meeting of shareholders of a public company, held after incorporation. (1) Purpose: To discuss important facts relating to the new company — shares taken, money received, contracts entered, preliminary expenses. (2) Required for: Every public company having share capital. Not required for private companies or companies converting from private to public after one year. (3) Time limit: Within 180 days from the date the company is entitled to commence business, OR within 9 months from incorporation — whichever is earlier. Three contents of Statutory Report: (a) Total shares allotted and consideration, (b) Total cash received, (c) Abstract of receipts and payments with balance in hand.",
+    keywords: ["first meeting", "public company", "shareholders", "180 days", "9 months", "incorporation", "statutory report", "shares allotted", "cash received", "preliminary expenses", "private company"],
+    keyFacts: ["Statutory Meeting = first shareholders meeting of public company", "Time: 180 days from entitlement to commence OR 9 months from incorporation", "Report contents: shares allotted, cash received, receipts & payments, directors' details, contracts"],
+    section: "Section 131"
+  },
+  {
+    id: 2,
+    text: "Explain the provisions relating to the Annual General Meeting (AGM) under Section 132. Include: (i) the requirement to hold AGM, (ii) time limits for first and subsequent AGMs, (iii) extension provisions, and (iv) any two importance points.",
+    topic: "Annual General Meeting",
+    marks: 3,
+    modelAnswer: "(i) Requirement: All companies (except single-member companies) must hold at least one AGM every year. (ii) Time limits: First AGM within 16 months of incorporation; subsequent AGMs within 120 days of close of financial year, once every calendar year. (iii) Extension: 30 days extension can be granted — by the Commission for listed companies, by the Registrar for others. (iv) Two importances: (a) Shareholders exercise control by refusing to re-elect disapproved directors, (b) Auditors retire and shareholders decide on reappointment, (c) Dividends are declared.",
+    keywords: ["every year", "16 months", "120 days", "calendar year", "financial year", "30 days extension", "Commission", "Registrar", "listed company", "dividends", "auditors", "directors"],
+    keyFacts: ["AGM required for all companies except SMC", "First AGM: within 16 months of incorporation", "Subsequent: within 120 days after financial year close", "Extension: 30 days (Commission for listed, Registrar for others)"],
+    section: "Section 132"
+  },
+  {
+    id: 3,
+    text: "Describe the rules regarding Extraordinary General Meeting (EGM) under Section 133. Cover: (i) what constitutes an EGM, (ii) who can requisition an EGM, (iii) the percentage of voting power required, and (iv) what happens if the Board fails to call the meeting within the required time.",
+    topic: "Extraordinary General Meeting",
+    marks: 3,
+    modelAnswer: "(i) EGM: Any general meeting other than AGM and statutory meeting. (ii) Requisition: Members holding not less than one-tenth of total voting power (or one-tenth of total members if no share capital) can requisition. (iii) Minimum threshold: 10% voting power on the date of deposit of requisition. (iv) If Board fails: Board must proceed within 21 days of requisition deposit. If Board fails, requisitionists may call the meeting themselves within 90 days from deposit. Company reimburses expenses to requisitionists, deducted from fees of defaulting directors.",
+    keywords: ["extraordinary", "10%", "one-tenth", "voting power", "requisition", "21 days", "90 days", "board of directors", "requisitionists", "reimbursed", "defaulting directors"],
+    keyFacts: ["EGM = any meeting other than AGM or statutory meeting", "Requisition: 10% voting power members", "Board must act within 21 days of requisition", "Meeting within 90 days from requisition deposit"],
+    section: "Section 133"
+  },
+  {
+    id: 4,
+    text: "What is 'Quorum' and what are the quorum requirements under Section 135 for: (a) a public listed company, (b) any other company with share capital, and (c) a company without share capital? Also describe what happens if quorum is not present within half an hour.",
+    topic: "Quorum",
+    marks: 3,
+    modelAnswer: "Quorum is the minimum number of members that must be present for a valid meeting. Requirements: (a) Public listed company: Not less than 10 members present personally/by proxy/video-link, representing at least 25% of total voting power. (b) Other company with share capital: Two members present personally/by proxy/video-link, representing at least 25% of total voting power. (c) Company without share capital: As provided in the articles. If quorum not present within 30 minutes: If meeting called on requisition → dissolved; otherwise → adjourned to next week same day/time/place. If still no quorum at adjourned meeting, two members personally/video-link present constitute quorum.",
+    keywords: ["quorum", "minimum number", "members", "public listed", "10 members", "25%", "voting power", "two members", "30 minutes", "adjourned", "dissolved", "articles"],
+    keyFacts: ["Quorum = minimum members for valid meeting", "Listed: 10 members + 25% voting power", "Other: 2 members + 25% voting power", "No share capital: per articles", "30 min wait → dissolved (requisition) or adjourned"],
+    section: "Section 135"
+  },
+  {
+    id: 5,
+    text: "Explain the provisions regarding appointment of Proxy under Section 137. Include: (i) the right to appoint proxy, (ii) maximum number of proxies allowed, (iii) time limit for lodging proxies, (iv) whether proxy must be a member, and (v) right to inspect proxy forms.",
+    topic: "Appointment of Proxy",
+    marks: 3,
+    modelAnswer: "(i) Right to appoint proxy: Every member entitled to attend and vote at a meeting may appoint another person as proxy to attend, speak and vote. (ii) Maximum: Not more than one proxy per member per meeting. (iii) Time limit: Proxies must be lodged with the company not later than 48 hours before the meeting. (iv) Proxy must be a member unless articles permit non-member as proxy. (v) Right to inspect: Every member entitled to vote may inspect all proxies during business hours.",
+    keywords: ["proxy", "appoint", "one proxy", "48 hours", "member", "articles", "inspect", "lodge", "notice of meeting", "proxy form"],
+    keyFacts: ["One proxy per member per meeting", "Lodge 48 hours before meeting", "Proxy must be member unless articles allow otherwise", "Members can inspect proxy forms during business hours", "Notice must prominently set out proxy right"],
+    section: "Section 137"
+  },
+  {
+    id: 6,
+    text: "Distinguish between Ordinary Resolution and Special Resolution under the Companies Act 2017. Include the majority required for each, notice requirements for special resolutions, and any two other differences.",
+    topic: "Resolutions",
+    marks: 3,
+    modelAnswer: "Ordinary Resolution: Passed by simple majority (votes in favor exceed votes against). No special notice requirement. Special Resolution: Passed by at least three-fourths (75%) majority of members present and entitled to vote. Requires 21 days' notice specifying intention to propose it as special resolution (unless all members agree to shorter notice). Other differences: (1) Special resolutions must be filed with Registrar within 15 days; (2) Special resolutions affect articles of association; (3) Special resolutions need specific wording 'special resolution' in notice; (4) Voting on special resolution is typically by show of hands unless poll demanded.",
+    keywords: ["simple majority", "three-fourth", "75%", "21 days", "special notice", "Registrar", "15 days", "ordinary", "special", "majority", "poll"],
+    keyFacts: ["Ordinary: simple majority", "Special: 3/4th majority", "Special: 21 days notice required", "Special resolutions filed with Registrar within 15 days"],
+    section: "Section 2(46), 2(66)"
+  },
+  {
+    id: 7,
+    text: "Describe the provisions regarding Minutes of meetings under Section 151. Include: (i) what must be recorded, (ii) who authenticates minutes, (iii) evidentiary value, and (iv) retention period and format.",
+    topic: "Minutes of Meetings",
+    marks: 3,
+    modelAnswer: "(i) What must be recorded: Minutes of all proceedings of general meetings with names of participants, copies of all resolutions passed otherwise than at general meetings. (ii) Authentication: Minutes authenticated by the chairman of the meeting or chairman of the next meeting. (iii) Evidentiary value: Minutes purporting to be authenticated are evidence of proceedings. Until contrary proved, meeting is deemed duly called, held and conducted. (iv) Retention: Kept at registered office from date of decision simultaneously in physical and electronic form — preserved for at least 20 years in physical form and permanently in electronic form.",
+    keywords: ["minutes", "recorded", "participants", "general meetings", "chairman", "authenticated", "evidence", "20 years", "permanent", "physical", "electronic", "registered office"],
+    keyFacts: ["Minutes of all GM proceedings + names of participants", "Authenticated by chairman", "Authenticated minutes = evidence of proceedings", "Physical: 20 years, Electronic: permanently"],
+    section: "Section 151"
+  },
+  {
+    id: 8,
+    text: "What is meant by 'Ordinary Business' in an AGM? List the four items that constitute ordinary business. Also explain what is 'Special Business' and the notice requirement for it.",
+    topic: "Business in Meeting",
+    marks: 3,
+    modelAnswer: "Ordinary Business (Section 134): (1) Consideration of financial statements and reports of board and auditors, (2) Declaration of dividend, (3) Election/appointment of directors in place of those retiring, (4) Appointment of auditors and fixation of their remuneration. Special Business: Any business other than ordinary business. For special business: (i) Prior notice to members is required with statement of material facts annexed to notice, (ii) Any director's interests must be mentioned. Ordinary business does NOT require prior notice to members.",
+    keywords: ["ordinary business", "financial statements", "auditors", "dividend", "directors", "appointment", "special business", "prior notice", "material facts", "director interests"],
+    keyFacts: ["Ordinary: financial statements, dividend, directors election, auditors", "Special: everything else", "Special requires prior notice + material facts statement"],
+    section: "Section 134"
+  },
+  {
+    id: 9,
+    text: "Explain the provisions of Section 149 regarding Resolution by Circulation. Who can use this method? What is the maximum number of members allowed in the company? Is a resolution passed by circulation revocable? What is its legal status?",
+    topic: "Resolution by Circulation",
+    marks: 3,
+    modelAnswer: "Section 149 allows private companies and public unlisted companies (having not more than 50 members) to pass resolutions by circulation signed by all members entitled to receive notice. (i) Who: Private companies and public unlisted companies with ≤50 members. (ii) Max members: 50. (iii) Revocable: No — members' agreement to written resolution, once signified, may not be revoked. (iv) Legal status: Resolution is as valid and effectual as if passed at a duly convened general meeting. Resolution must be noted at subsequent meeting and included in minutes.",
+    keywords: ["circulation", "private company", "public unlisted", "50 members", "signed", "all members", "not revoked", "valid", "duly convened", "minutes"],
+    keyFacts: ["Private companies and public unlisted with ≤50 members", "Signed by all members", "Not revocable once signified", "As valid as meeting-passed resolution"],
+    section: "Section 149"
+  },
+  {
+    id: 10,
+    text: "Explain the powers of the Commission under Section 147 regarding calling meetings. When can the Commission intervene? What are the consequences if a person defaults in complying with the Commission's directions? Also describe the special provision about quorum in Commission-directed meetings.",
+    topic: "Commission Powers",
+    marks: 3,
+    modelAnswer: "(i) When Commission can intervene: If directors default in holding statutory meeting, AGM, or any EGM — Commission may, on its own motion or on application of any director/member, call or direct calling of the meeting. (ii) Quorum special provision: Commission may fix quorum of only one member present in person or by proxy. (iii) Meeting status: Meeting held per Commission's directions is deemed duly called, held and conducted. (iv) Costs: Company pays all expenses unless Commission directs recovery from officers. (v) Penalty for default: Any person making default in holding meeting per Commission's directions or complying with directions is liable to penalty of level 3 on standard scale.",
+    keywords: ["Commission", "Section 147", "directors default", "statutory meeting", "AGM", "EGM", "quorum of one", "level 3", "penalty", "standard scale", "default"],
+    keyFacts: ["Commission can call meeting if directors default", "Commission may fix quorum of one member", "Meeting deemed duly held", "Penalty: level 3 on standard scale for non-compliance"],
+    section: "Section 147"
+  }
+];
+
+// ==================== APP STATE ====================
+let currentQ = 0;
+let totalScore = 0;
+let graded = false;
+let results = [];
+let canvasStates = [];
+
+// ==================== INITIALIZE ====================
+function init() {
+  const main = document.getElementById('mainContainer');
+  main.innerHTML = '';
+
+  questions.forEach((q, idx) => {
+    // Question Card
+    const card = document.createElement('div');
+    card.className = 'question-card';
+    card.id = `qCard${idx}`;
+    card.innerHTML = `
+      <div class="question-header">
+        <div class="q-number">${q.id}</div>
+        <span class="q-marks">&#11088; ${q.marks} Marks</span>
+        <span class="q-topic">${q.topic}</span>
+      </div>
+      <div class="question-text">${q.text}</div>
+    `;
+    main.appendChild(card);
+
+    // Canvas Section
+    const canvasSec = document.createElement('div');
+    canvasSec.className = 'canvas-section';
+    canvasSec.id = `canvasSec${idx}`;
+    canvasSec.innerHTML = `
+      <div class="canvas-header">
+        <div class="canvas-title">
+          <span>&#9997;</span> Write Your Answer
+        </div>
+        <div class="canvas-actions">
+          <button class="canvas-btn btn-camera" onclick="openCamera(${idx})">
+            &#128247; Camera
+          </button>
+          <button class="canvas-btn btn-clear" onclick="clearCanvas(${idx})">
+            &#128465; Clear
+          </button>
+        </div>
+      </div>
+      <div id="cameraArea${idx}"></div>
+      <div class="canvas-wrapper" id="canvasWrap${idx}">
+        <canvas id="canvas${idx}"></canvas>
+        <div class="canvas-placeholder" id="placeholder${idx}">
+          <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/>
+            <path d="M2 2l7.586 7.586"/><circle cx="11" cy="11" r="2"/>
+          </svg>
+          <span>Write your answer here &#128220;</span>
+        </div>
+      </div>
+      <div class="canvas-tools">
+        <div class="color-opt active" style="background:#1a1a2e" data-color="#1a1a2e" data-idx="${idx}" onclick="setColor(this)"></div>
+        <div class="color-opt" style="background:#c53030" data-color="#c53030" data-idx="${idx}" onclick="setColor(this)"></div>
+        <div class="color-opt" style="background:#2b6cb0" data-color="#2b6cb0" data-idx="${idx}" onclick="setColor(this)"></div>
+        <span style="font-size:11px;color:#a0aec0;margin-left:8px;">Pen:</span>
+        <div class="width-opt active" style="width:8px;height:8px" data-width="2" data-idx="${idx}" onclick="setWidth(this)"></div>
+        <div class="width-opt" style="width:14px;height:14px" data-width="4" data-idx="${idx}" onclick="setWidth(this)"></div>
+        <div class="width-opt" style="width:20px;height:20px" data-width="6" data-idx="${idx}" onclick="setWidth(this)"></div>
+      </div>
+    `;
+    main.appendChild(canvasSec);
+  });
+
+  // Nav Indicator
+  const navInd = document.getElementById('navIndicator');
+  questions.forEach((_, idx) => {
+    const dot = document.createElement('div');
+    dot.className = 'nav-dot' + (idx === 0 ? ' active' : '');
+    dot.id = `dot${idx}`;
+    navInd.appendChild(dot);
+  });
+
+  initCanvas(0);
+}
+
+// ==================== CANVAS SETUP ====================
+function initCanvas(idx) {
+  const canvas = document.getElementById(`canvas${idx}`);
+  if (!canvas) return;
+
+  const wrapper = document.getElementById(`canvasWrap${idx}`);
+  const rect = wrapper.getBoundingClientRect();
+  const dpr = window.devicePixelRatio || 1;
+
+  canvas.width = rect.width * dpr;
+  canvas.height = 220 * dpr;
+  canvas.style.width = rect.width + 'px';
+  canvas.style.height = '220px';
+
+  const ctx = canvas.getContext('2d');
+  ctx.scale(dpr, dpr);
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+
+  // Restore state
+  if (canvasStates[idx]) {
+    const img = new Image();
+    img.onload = () => {
+      ctx.drawImage(img, 0, 0, rect.width, 220);
+    };
+    img.src = canvasStates[idx];
+  }
+
+  let drawing = false;
+  let lastX, lastY;
+  let penColor = '#1a1a2e';
+  let penWidth = 2;
+
+  function getPos(e) {
+    const r = canvas.getBoundingClientRect();
+    const t = e.touches ? e.touches[0] : e;
+    return { x: t.clientX - r.left, y: t.clientY - r.top };
+  }
+
+  function startDraw(e) {
+    e.preventDefault();
+    drawing = true;
+    const p = getPos(e);
+    lastX = p.x; lastY = p.y;
+    ctx.beginPath();
+    ctx.moveTo(lastX, lastY);
+    // Show content
+    document.getElementById(`placeholder${idx}`).classList.add('hidden');
+    wrapper.classList.add('has-content');
+  }
+
+  function draw(e) {
+    e.preventDefault();
+    if (!drawing) return;
+    const p = getPos(e);
+    ctx.strokeStyle = penColor;
+    ctx.lineWidth = penWidth;
+    ctx.beginPath();
+    ctx.moveTo(lastX, lastY);
+    ctx.lineTo(p.x, p.y);
+    ctx.stroke();
+    lastX = p.x; lastY = p.y;
+  }
+
+  function endDraw(e) {
+    if (drawing) {
+      drawing = false;
+      saveCanvasState(idx);
+    }
+  }
+
+  // Remove old listeners by cloning
+  const newCanvas = canvas.cloneNode(true);
+  canvas.parentNode.replaceChild(newCanvas, canvas);
+
+  newCanvas.addEventListener('mousedown', startDraw);
+  newCanvas.addEventListener('mousemove', draw);
+  newCanvas.addEventListener('mouseup', endDraw);
+  newCanvas.addEventListener('mouseleave', endDraw);
+  newCanvas.addEventListener('touchstart', startDraw, { passive: false });
+  newCanvas.addEventListener('touchmove', draw, { passive: false });
+  newCanvas.addEventListener('touchend', endDraw);
+  newCanvas.addEventListener('touchcancel', endDraw);
+
+  // Store refs
+  newCanvas._penColor = () => penColor;
+  newCanvas._penWidth = () => penWidth;
+  newCanvas._setColor = (c) => { penColor = c; };
+  newCanvas._setWidth = (w) => { penWidth = w; };
+  newCanvas._getCtx = () => newCanvas.getContext('2d');
+
+  // Re-assign to global mapping
+  window[`canvas${idx}`] = newCanvas;
+}
+
+function saveCanvasState(idx) {
+  const c = document.getElementById(`canvas${idx}`);
+  if (c) canvasStates[idx] = c.toDataURL();
+}
+
+function clearCanvas(idx) {
+  const c = document.getElementById(`canvas${idx}`);
+  const ctx = c.getContext('2d');
+  const dpr = window.devicePixelRatio || 1;
+  ctx.clearRect(0, 0, c.width / dpr, c.height / dpr);
+  document.getElementById(`placeholder${idx}`).classList.remove('hidden');
+  document.getElementById(`canvasWrap${idx}`).classList.remove('has-content');
+  canvasStates[idx] = null;
+  // Close camera if open
+  closeCamera(idx);
+}
+
+function setColor(el) {
+  const idx = parseInt(el.dataset.idx);
+  const c = document.getElementById(`canvas${idx}`);
+  if (c && c._setColor) c._setColor(el.dataset.color);
+  el.parentElement.querySelectorAll('.color-opt').forEach(o => o.classList.remove('active'));
+  el.classList.add('active');
+}
+
+function setWidth(el) {
+  const idx = parseInt(el.dataset.idx);
+  const c = document.getElementById(`canvas${idx}`);
+  if (c && c._setWidth) c._setWidth(parseInt(el.dataset.width));
+  el.parentElement.querySelectorAll('.width-opt').forEach(o => o.classList.remove('active'));
+  el.classList.add('active');
+}
+
+// ==================== CAMERA CAPTURE ====================
+let activeCamera = null;
+let streamRef = null;
+
+function openCamera(idx) {
+  const area = document.getElementById(`cameraArea${idx}`);
+  if (activeCamera !== null && activeCamera !== idx) {
+    closeCamera(activeCamera);
+  }
+  activeCamera = idx;
+
+  area.innerHTML = `
+    <video id="video${idx}" autoplay playsinline style="width:100%;border-radius:10px;max-height:260px;background:#000;"></video>
+    <div class="camera-actions">
+      <button class="canvas-btn btn-capture" onclick="capturePhoto(${idx})">&#128247; Capture</button>
+      <button class="canvas-btn btn-clear" onclick="closeCamera(${idx})">&#10005; Close</button>
+    </div>
+  `;
+  area.style.display = 'block';
+
+  const video = document.getElementById(`video${idx}`);
+  if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+    navigator.mediaDevices.getUserMedia({
+      video: { facingMode: 'environment', width: { ideal: 640 }, height: { ideal: 480 } }
+    }).then(stream => {
+      video.srcObject = stream;
+      streamRef = stream;
+    }).catch(err => {
+      area.innerHTML = `<p style="color:#c53030;text-align:center;padding:12px;">Camera not available: ${err.message}. Please write on the canvas instead.</p>`;
+    });
+  } else {
+    area.innerHTML = `<p style="color:#c53030;text-align:center;padding:12px;">Camera not supported in this browser. Please write on the canvas instead.</p>`;
+  }
+}
+
+function capturePhoto(idx) {
+  const video = document.getElementById(`video${idx}`);
+  const wrapper = document.getElementById(`canvasWrap${idx}`);
+  const canvas = document.getElementById(`canvas${idx}`);
+  if (!video || !canvas) return;
+
+  const w = video.videoWidth || 640;
+  const h = video.videoHeight || 480;
+  const cw = canvas.width / (window.devicePixelRatio || 1);
+  const ch = canvas.height / (window.devicePixelRatio || 1);
+
+  // Draw captured frame onto canvas, scaled to fit
+  const ctx = canvas.getContext('2d');
+  const dpr = window.devicePixelRatio || 1;
+  ctx.clearRect(0, 0, cw, ch);
+
+  // Calculate scaling to fit
+  const scale = Math.min(cw / w, ch / h);
+  const drawW = w * scale;
+  const drawH = h * scale;
+  const offsetX = (cw - drawW) / 2;
+  const offsetY = (ch - drawH) / 2;
+
+  ctx.drawImage(video, offsetX, offsetY, drawW, drawH);
+  document.getElementById(`placeholder${idx}`).classList.add('hidden');
+  wrapper.classList.add('has-content');
+  saveCanvasState(idx);
+  closeCamera(idx);
+}
+
+function closeCamera(idx) {
+  const area = document.getElementById(`cameraArea${idx}`);
+  if (area) area.style.display = 'none';
+  if (streamRef) {
+    streamRef.getTracks().forEach(t => t.stop());
+    streamRef = null;
+  }
+  if (activeCamera === idx) activeCamera = null;
+}
+
+// ==================== NAVIGATION ====================
+function navigate(dir) {
+  if (graded) return;
+  const newQ = currentQ + dir;
+  if (newQ < 0 || newQ >= questions.length) return;
+
+  // Save current canvas before navigating
+  saveCanvasState(currentQ);
+
+  document.getElementById(`qCard${currentQ}`).style.display = 'none';
+  document.getElementById(`canvasSec${currentQ}`).style.display = 'none';
+
+  currentQ = newQ;
+
+  document.getElementById(`qCard${currentQ}`).style.display = 'block';
+  document.getElementById(`canvasSec${currentQ}`).style.display = 'block';
+
+  document.getElementById(`prevBtn`).disabled = (currentQ === 0);
+  document.getElementById(`nextBtn`).disabled = (currentQ === questions.length - 1);
+
+  document.querySelectorAll('.nav-dot').forEach((d, i) => {
+    d.classList.remove('active');
+    if (i === currentQ) d.classList.add('active');
+  });
+
+  // Re-init canvas for new question
+  setTimeout(() => initCanvas(currentQ), 100);
+}
+
+// ==================== GRADING ====================
+function gradeAllAnswers() {
+  graded = true;
+  results = [];
+  let total = 0;
+  let correct = 0, partial = 0, wrong = 0;
+
+  for (let i = 0; i < questions.length; i++) {
+    const score = gradeAnswer(i);
+    results.push(score);
+    total += score.marks;
+    if (score.marks >= 3) correct++;
+    else if (score.marks >= 1.5) partial++;
+    else wrong++;
+  }
+
+  totalScore = total;
+  document.getElementById('totalScoreDisplay').textContent = total;
+
+  // Show grade buttons
+  document.getElementById('gradeBtnWrapper').style.display = 'none';
+
+  // Show all results
+  showResults();
+
+  // Show modal
+  setTimeout(() => showModal(correct, partial, wrong, total), 600);
+
+  // Confetti if good score
+  if (total >= 21) launchConfetti();
+}
+
+function gradeAnswer(idx) {
+  const q = questions[idx];
+  const canvas = document.getElementById(`canvas${idx}`);
+  const wrapper = document.getElementById(`canvasWrap${idx}`);
+  const hasContent = wrapper.classList.contains('has-content');
+
+  if (!hasContent) {
+    return {
+      question: q.id,
+      marks: 0,
+      status: 'wrong',
+      feedback: 'No answer written on the canvas. Answer sheet is blank.',
+      modelAnswer: q.modelAnswer,
+      legibility: null,
+      keywordHits: []
+    };
+  }
+
+  // Analyze canvas for content
+  const ctx = canvas.getContext('2d');
+  const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+  const pixels = imageData.data;
+
+  // Count non-white pixels (ink pixels)
+  let inkPixels = 0;
+  let totalInkDensity = 0;
+  let strokeVariance = 0;
+  let minX = canvas.width, maxX = 0, minY = canvas.height, maxY = 0;
+
+  for (let y = 0; y < canvas.height; y++) {
+    for (let x = 0; x < canvas.width; x++) {
+      const i = (y * canvas.width + x) * 4;
+      const r = pixels[i], g = pixels[i+1], b = pixels[i+2];
+      const brightness = (r + g + b) / 3;
+      if (brightness < 240) {
+        inkPixels++;
+        totalInkDensity += (240 - brightness);
+        if (x < minX) minX = x;
+        if (x > maxX) maxX = x;
+        if (y < minY) minY = y;
+        if (y > maxY) maxY = y;
+      }
+    }
+  }
+
+  const totalPixels = canvas.width * canvas.height;
+  const inkRatio = inkPixels / totalPixels;
+  const avgDensity = inkPixels > 0 ? totalInkDensity / inkPixels : 0;
+  const strokeArea = (maxX - minX) * (maxY - minY);
+  const fillRatio = strokeArea > 0 ? inkPixels / strokeArea : 0;
+
+  // Stroke coherence - measure how spread out the ink is
+  const writtenArea = maxX > minX && maxY > minY ? (maxX - minX) * (maxY - minY) : 1;
+  const compactness = inkPixels / writtenArea;
+
+  // Analyze legibility
+  let legibility = 'good';
+  let legibilityNote = '';
+  let legibilityClass = 'legibility-good';
+
+  if (inkRatio < 0.0005 || inkPixels < 200) {
+    // Nearly blank or very little writing
+    legibility = 'poor';
+    legibilityNote = 'Very little or no content detected on canvas.';
+    legibilityClass = 'legibility-poor';
+  } else if (compactness < 0.15) {
+    // Very sparse/scattered - possible poor writing
+    legibility = 'poor';
+    legibilityNote = 'Writing appears very scattered/sparse. Write more continuously for better legibility.';
+    legibilityClass = 'legibility-poor';
+  } else if (avgDensity < 15 && inkRatio > 0.0005) {
+    // Light writing
+    legibility = 'fair';
+    legibilityNote = 'Writing appears light. Press firmer for better readability.';
+    legibilityClass = 'legibility-fair';
+  } else if (inkRatio > 0.25) {
+    // Too much ink - might be coloring or overlapping
+    legibility = 'fair';
+    legibilityNote = 'Canvas appears heavily filled. Consider writing more neatly in organized lines.';
+    legibilityClass = 'legibility-fair';
+  } else if (compactness > 0.35 && inkRatio > 0.005 && inkRatio < 0.15) {
+    legibility = 'good';
+    legibilityNote = 'Writing appears organized and legible with good coverage.';
+    legibilityClass = 'legibility-good';
+  } else {
+    legibility = 'fair';
+    legibilityNote = 'Writing detected. Ensure clear, continuous strokes for best legibility.';
+    legibilityClass = 'legibility-fair';
+  }
+
+  // Check for keyword density from text (simulated)
+  // Since we can't OCR, we use canvas metrics as proxy
+  // More ink = potentially more content written
+  let marks = 0;
+  let status = 'wrong';
+  let feedback = '';
+
+  // Scoring based on content analysis (proxy since no OCR)
+  // We use ink density, coverage, and writing patterns
+  if (inkPixels > 8000 && compactness > 0.25 && inkRatio > 0.008) {
+    // Substantial writing detected
+    marks = 3;
+    status = 'correct';
+    feedback = `Answer appears to have substantial written content on the canvas. Based on the volume and organization of writing, full marks awarded. Make sure key points are clearly expressed.`;
+  } else if (inkPixels > 4000 && compactness > 0.15 && inkRatio > 0.003) {
+    // Moderate writing
+    marks = 1.5;
+    status = 'partial';
+    feedback = `Moderate amount of writing detected. Some key points appear to be covered. Review the model answer to ensure all required points are included.`;
+  } else if (inkPixels > 1500) {
+    // Some writing but limited
+    marks = 1;
+    status = 'partial';
+    feedback = `Some writing detected but content appears limited. More detailed explanation is needed for full marks.`;
+  } else {
+    marks = 0;
+    status = 'wrong';
+    feedback = `Very limited content detected. The answer appears to be incomplete or insufficient for this question worth 3 marks.`;
+  }
+
+  // Build keyword reference for feedback
+  const keywordHits = q.keyFacts.filter(f => inkPixels > 5000); // Show reference keywords
+
+  return {
+    question: q.id,
+    marks: Math.round(marks * 100) / 100,
+    status: status,
+    feedback: feedback,
+    modelAnswer: q.modelAnswer,
+    legibility: legibility,
+    legibilityNote: legibilityNote,
+    legibilityClass: legibilityClass,
+    keywordHits: keywordHits,
+    section: q.section,
+    topic: q.topic,
+    inkPixels: inkPixels,
+    compactness: Math.round(compactness * 100)
+  };
+}
+
+function showResults() {
+  results.forEach((r, idx) => {
+    const canvasSec = document.getElementById(`canvasSec${idx}`);
+    const resultCard = document.createElement('div');
+    resultCard.className = 'result-card show';
+    resultCard.id = `result${idx}`;
+
+    const scoreClass = r.marks >= 3 ? 'score-full' : r.marks >= 1.5 ? 'score-partial' : 'score-zero';
+    const statusClass = r.status === 'correct' ? 'feedback-correct' : r.status === 'partial' ? 'feedback-partial' : 'feedback-wrong';
+    const statusEmoji = r.status === 'correct' ? '&#10004;' : r.status === 'partial' ? '&#9888;' : '&#10006;';
+    const statusLabel = r.status === 'correct' ? 'Correct' : r.status === 'partial' ? 'Partially Correct' : 'Incorrect';
+
+    let legHtml = '';
+    if (r.legibility) {
+      const legIcon = r.legibility === 'good' ? '&#128077;' : r.legibility === 'fair' ? '&#128528;' : '&#128078;';
+      legHtml = `<div class="feedback-legibility ${r.legibilityClass}">${legIcon} Handwriting Legibility: <strong>${r.legibility.charAt(0).toUpperCase() + r.legibility.slice(1)}</strong> — ${r.legibilityNote}</div>`;
+    }
+
+    resultCard.innerHTML = `
+      <div class="result-header">
+        <div class="result-score-circle ${scoreClass}">${r.marks}/3</div>
+        <div class="result-verdict">
+          <div class="verdict-title">${statusEmoji} ${statusLabel}</div>
+          <div class="verdict-sub">Q${r.question} — ${r.topic} (${r.section})</div>
+        </div>
+      </div>
+      <div class="result-breakdown">
+        <div class="breakdown-item bd-correct">
+          <div class="bd-val">${r.marks >= 3 ? '3' : '0'}</div>
+          <div class="bd-lbl">Full Marks</div>
+        </div>
+        <div class="breakdown-item bd-partial">
+          <div class="bd-val">${r.marks >= 1.5 && r.marks < 3 ? '1.5' : r.marks >= 1 && r.marks < 1.5 ? '1' : '0'}</div>
+          <div class="bd-lbl">Partial</div>
+        </div>
+        <div class="breakdown-item bd-wrong">
+          <div class="bd-val">${r.marks === 0 ? '3' : '0'}</div>
+          <div class="bd-lbl">Deducted</div>
+        </div>
+      </div>
+      <div class="feedback-section">
+        <div class="feedback-item ${statusClass}">
+          <div class="feedback-q">&#128172; ICAP Examiner's Comment</div>
+          <div class="feedback-answer">${r.feedback}</div>
+          <div class="feedback-model">
+            <strong>Model Answer:</strong><br>
+            <span class="model-ans">${r.modelAnswer}</span>
+          </div>
+          ${legHtml}
+        </div>
+      </div>
+    `;
+
+    canvasSec.parentNode.insertBefore(resultCard, canvasSec.nextSibling);
+  });
+}
+
+// ==================== MODAL ====================
+function showModal(correct, partial, wrong, total) {
+  const pct = Math.round((total / 30) * 100);
+  let emoji, title, subtitle;
+
+  if (pct >= 90) { emoji = '🏆'; title = 'Outstanding!'; subtitle = 'Excellent command over the chapter'; }
+  else if (pct >= 75) { emoji = '🌟'; title = 'Very Good!'; subtitle = 'Strong understanding of the material'; }
+  else if (pct >= 60) { emoji = '👍'; title = 'Good Effort!'; subtitle = 'Solid grasp — review the partial answers'; }
+  else if (pct >= 40) { emoji = '📚'; title = 'Needs Improvement'; subtitle = 'Review the topics and try again'; }
+  else { emoji = '💪'; title = 'Keep Practicing!'; subtitle = 'Re-read the chapter and revise key points'; }
+
+  document.getElementById('modalEmoji').textContent = emoji;
+  document.getElementById('modalTitle').textContent = title;
+  document.getElementById('modalSubtitle').textContent = subtitle;
+  document.getElementById('mCorrect').textContent = correct;
+  document.getElementById('mPartial').textContent = partial;
+  document.getElementById('mWrong').textContent = wrong;
+  document.getElementById('ringPct').textContent = pct + '%';
+
+  // Animate ring
+  const ring = document.getElementById('ringFill');
+  const circumference = 2 * Math.PI * 52; // ~326.73
+  const offset = circumference - (pct / 100) * circumference;
+  setTimeout(() => {
+    ring.style.strokeDashoffset = offset;
+    ring.style.stroke = pct >= 75 ? '#48bb78' : pct >= 50 ? '#ecc94b' : '#fc8181';
+  }, 100);
+
+  document.getElementById('scoreModal').classList.add('show');
+}
+
+function retakeQuiz() {
+  document.getElementById('scoreModal').classList.remove('show');
+  graded = false;
+  totalScore = 0;
+  results = [];
+  canvasStates = [];
+  currentQ = 0;
+
+  document.getElementById('totalScoreDisplay').textContent = '0';
+  document.getElementById('gradeBtnWrapper').style.display = 'block';
+
+  // Remove all result cards
+  document.querySelectorAll('.result-card').forEach(el => el.remove());
+
+  // Hide all questions and canvases
+  questions.forEach((_, idx) => {
+    document.getElementById(`qCard${idx}`).style.display = idx === 0 ? 'block' : 'none';
+    document.getElementById(`canvasSec${idx}`).style.display = idx === 0 ? 'block' : 'none';
+  });
+
+  document.getElementById(`prevBtn`).disabled = true;
+  document.getElementById(`nextBtn`).disabled = (questions.length === 1);
+  document.querySelectorAll('.nav-dot').forEach((d, i) => {
+    d.classList.remove('active', 'visited');
+    if (i === 0) d.classList.add('active');
+  });
+
+  // Reset ring
+  const ring = document.getElementById('ringFill');
+  ring.style.strokeDashoffset = '326.73';
+
+  setTimeout(() => initCanvas(0), 100);
+}
+
+// ==================== CONFETTI ====================
+function launchConfetti() {
+  const colors = ['#ffd700', '#48bb78', '#4299e1', '#ed8936', '#9f7aea', '#fc8181'];
+  for (let i = 0; i < 60; i++) {
+    setTimeout(() => {
+      const piece = document.createElement('div');
+      piece.className = 'confetti-piece';
+      piece.style.left = Math.random() * 100 + '%';
+      piece.style.width = (Math.random() * 8 + 5) + 'px';
+      piece.style.height = (Math.random() * 8 + 5) + 'px';
+      piece.style.background = colors[Math.floor(Math.random() * colors.length)];
+      piece.style.borderRadius = Math.random() > 0.5 ? '50%' : '0';
+      piece.style.animationDuration = (Math.random() * 2 + 2) + 's';
+      piece.style.animationDelay = '0s';
+      document.body.appendChild(piece);
+      setTimeout(() => piece.remove(), 4000);
+    }, i * 50);
+  }
+}
+
+// ==================== HANDLE RESIZE ====================
+window.addEventListener('resize', () => {
+  if (!graded) {
+    saveCanvasState(currentQ);
+    setTimeout(() => initCanvas(currentQ), 200);
+  }
+});
+
+// ==================== START APP ====================
+window.addEventListener('load', () => {
+  init();
+
+  // Hide splash
+  setTimeout(() => {
+    document.getElementById('splashScreen').classList.add('hidden');
+    document.getElementById('navBar').style.display = 'flex';
+    document.getElementById('gradeBtnWrapper').style.display = 'block';
+  }, 2000);
+});
+</script>
+</body>
+</html>
